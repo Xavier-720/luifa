@@ -1,0 +1,17 @@
+# Archivos que NO se suben a GitHub (compilados, dependencias y secretos).
+# Java / Maven
+backend/target/
+*.class
+# Node
+frontend/node_modules/
+frontend/dist/
+# Entorno y secretos (nunca subir)
+.env
+.env.local
+*.env
+!.env.example
+# Editores
+.idea/
+.vscode/
+*.iml
+.DS_Store

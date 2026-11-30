@@ -1,0 +1,6 @@
+# Netlify: el sitio vive en la carpeta "frontend".
+# Variable obligatoria en Netlify > Site settings > Environment variables: VITE_API_URL (URL de tu API en Render)
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"

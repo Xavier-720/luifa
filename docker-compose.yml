@@ -1,0 +1,20 @@
+# Base de datos local para desarrollo.
+# Levantarla:  docker compose up -d      Apagarla:  docker compose down
+#
+# Usa el puerto 5433 de tu PC (y no el 5432 estándar) para no chocar con otro
+# PostgreSQL que ya tengas instalado o corriendo en otro contenedor.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: luifa-db
+    environment:
+      POSTGRES_DB: luifa
+      POSTGRES_USER: luifa
+      POSTGRES_PASSWORD: luifa
+    ports:
+      - "5433:5432"          # puerto-de-tu-PC : puerto-dentro-del-contenedor
+    volumes:
+      - luifa-db-data:/var/lib/postgresql/data   # los datos sobreviven a "docker compose down"
+
+volumes:
+  luifa-db-data:

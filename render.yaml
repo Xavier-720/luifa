@@ -1,0 +1,33 @@
+# Blueprint de Render para publicar el backend (Render > New > Blueprint).
+# El frontend se publica aparte en Vercel/Netlify (ver README).
+services:
+  - type: web
+    name: luifa-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL            # jdbc:postgresql://HOST:5432/postgres?sslmode=require  (Supabase > Session pooler)
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS   # URL del frontend, ej. https://tu-tienda.vercel.app
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: imagenes
+      - key: JAVA_OPTS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC

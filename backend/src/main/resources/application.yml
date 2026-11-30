@@ -1,0 +1,68 @@
+# Configuración principal del backend.
+# La sintaxis ${NOMBRE:valor} significa "usá la variable de entorno NOMBRE; si no existe, usá valor".
+# Así los secretos (contraseñas, claves) nunca se escriben en el código: se cargan en Render / en tu PC.
+
+server:
+  port: ${PORT:8080}                    # Render define PORT automáticamente; en local se usa 8080
+  forward-headers-strategy: framework   # detrás del proxy de Render, respeta los headers X-Forwarded-*
+  error:
+    include-message: never              # nunca mostrar detalles internos en las páginas de error
+    include-stacktrace: never
+
+spring:
+  application:
+    name: luifa-api
+  autoconfigure:
+    exclude:
+      # Spring Security crearía un usuario de prueba con contraseña aleatoria; acá no se usa
+      # (los admins viven en nuestra tabla "users"), así que se desactiva.
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:                           # conexión a PostgreSQL
+    url: ${DB_URL}                      # ej: jdbc:postgresql://host:5432/postgres?sslmode=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}   # conexiones simultáneas; el plan gratis de Supabase admite pocas
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false                 # buena práctica: no mantener la conexión abierta durante toda la petición
+    hibernate:
+      ddl-auto: none                    # Hibernate NO toca el esquema: lo manejan las migraciones de Flyway
+    properties:
+      hibernate:
+        default_schema: luifa           # todas las tablas viven en el esquema "luifa"
+        jdbc:
+          time_zone: UTC                # las fechas se guardan siempre en UTC
+  flyway:                               # migraciones: ejecuta los .sql de db/migration al arrancar
+    schemas: luifa                      # esquema propio, separado de "public"
+    default-schema: luifa
+    create-schemas: true
+  servlet:
+    multipart:                          # límites para subir fotos
+      max-file-size: 6MB
+      max-request-size: 6MB
+
+management:                             # "actuator": endpoints de monitoreo
+  endpoints:
+    web:
+      exposure:
+        include: health                 # solo /actuator/health (Render lo usa para saber si el servidor está vivo)
+  endpoint:
+    health:
+      show-details: never
+
+# Configuración propia de la tienda (se lee en la clase AppProperties)
+app:
+  jwt:
+    secret: ${JWT_SECRET:}              # clave para firmar los tokens de login (mínimo 32 caracteres)
+    expiration: ${JWT_EXPIRATION:8h}    # cuánto dura una sesión de admin
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}   # sitios web autorizados a usar la API
+  admin:
+    email: ${ADMIN_EMAIL:}              # primer administrador (se crea al arrancar si todavía no hay ninguno)
+    password: ${ADMIN_PASSWORD:}
+  storage:
+    supabase-url: ${SUPABASE_URL:}      # para subir fotos; si están vacíos, solo se pueden pegar URLs
+    supabase-key: ${SUPABASE_SERVICE_KEY:}
+    bucket: ${SUPABASE_BUCKET:imagenes}
+  seed-demo-data: ${SEED_DEMO_DATA:false}   # true = cargar productos de ejemplo cuando la base está vacía

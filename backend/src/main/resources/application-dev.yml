@@ -1,0 +1,20 @@
+# Perfil de DESARROLLO local. Se activa con la variable SPRING_PROFILES_ACTIVE=dev
+# y pisa los valores de application.yml. Pensado para usar con el Postgres de docker-compose.yml.
+# IMPORTANTE: estas credenciales son solo para tu PC; en producción se usan variables de entorno reales.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/luifa}   # puerto 5433: el que expone docker-compose.yml
+    username: ${DB_USER:luifa}
+    password: ${DB_PASSWORD:luifa}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+  admin:
+    email: ${ADMIN_EMAIL:admin@luifa.local}     # usuario para entrar al panel en desarrollo
+    password: ${ADMIN_PASSWORD:Admin1234!}
+  seed-demo-data: ${SEED_DEMO_DATA:true}        # carga productos y Mystery Box de ejemplo
+
+logging:
+  level:
+    com.luifa: DEBUG                            # más detalle en la consola

@@ -29,5 +29,9 @@ services:
         sync: false
       - key: SUPABASE_BUCKET
         value: imagenes
+      # Carga el catálogo real (288 camisetas + Mystery Boxes) la primera vez que arranca
+      # con la base vacía. Después no vuelve a tocar nada, aunque el servicio se reinicie.
+      - key: SEED_DEMO_DATA
+        value: "true"
       - key: JAVA_OPTS
         value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC
